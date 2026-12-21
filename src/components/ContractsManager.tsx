@@ -41,7 +41,10 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
   const [searchTerm, setSearchTerm] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<string>(initialCategoryFilter || 'all');
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
-  const [viewMode, setViewMode] = useState<'table' | 'cards'>('table');
+  // Phones open on the cards view, which fits the screen; the wide table stays one tap away.
+  const [viewMode, setViewMode] = useState<'table' | 'cards'>(() =>
+    typeof window !== 'undefined' && window.matchMedia?.('(max-width: 639px)').matches ? 'cards' : 'table'
+  );
 
   const vatRate = Number(project.vatRate ?? 18);
   const isVatIncluded = Boolean(project.isVatIncluded);
@@ -449,7 +452,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
             <table className="w-full text-right text-xs">
               <thead className="bg-slate-950/70 text-slate-400 border-b border-slate-800 font-semibold">
                 <tr>
-                  <th className="py-3 px-4">מספר חוזה</th>
+                  <th className="py-3 px-4 sticky right-0 z-10 bg-slate-950">מספר חוזה</th>
                   <th className="py-3 px-4">קבלן ואיש קשר</th>
                   <th className="py-3 px-4">ענף</th>
                   <th className="py-3 px-3">נחתם</th>
@@ -474,7 +477,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                   return (
                     <React.Fragment key={contract.id}>
                       <tr className="hover:bg-slate-800/40 transition-colors group">
-                        <td className="py-3 px-4 font-mono font-bold text-amber-400">
+                        <td className="py-3 px-4 font-mono font-bold text-amber-400 sticky right-0 z-10 bg-slate-900">
                           {contract.contractNumber}
                         </td>
                         <td className="py-3 px-4 font-medium text-white">
@@ -855,8 +858,8 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
 
       {/* Record Payment Modal */}
       {selectedContractForPayment && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-xl p-6 text-slate-100 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-xl p-4 sm:p-6 text-slate-100 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="font-bold text-white text-base">הזנת תשלום חשבון לקבלן</h3>
@@ -935,8 +938,8 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
 
       {/* Record Change Order Modal */}
       {selectedContractForChange && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-xl p-6 text-slate-100 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-xl p-4 sm:p-6 text-slate-100 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="font-bold text-white text-base">הזנת חריגה / תוספת מאושרת לחוזה</h3>
@@ -951,7 +954,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
             </div>
 
             <div className="text-xs space-y-3">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">
                     סכום חריגה / תוספת ({isVatIncluded ? 'כולל מע״מ' : 'לפני מע״מ'}) *
@@ -1043,8 +1046,8 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
 
       {/* Add New Contract Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-4 sm:p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-bold text-base text-white flex items-center gap-2">
                 <Plus className="w-4 h-4 text-amber-400" />
@@ -1071,7 +1074,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-slate-300">ענף / תחום ביצוע *</label>
@@ -1131,7 +1134,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">איש קשר קבלן</label>
                   <input
@@ -1154,7 +1157,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">
                     סכום חוזה מקורי ({isVatIncluded ? 'כולל מע״מ' : 'לפני מע״מ'}) *
@@ -1204,7 +1207,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 );
               })()}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">תאריך חתימת חוזה</label>
                   <input
@@ -1271,8 +1274,8 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
 
       {/* Edit Contract Modal */}
       {selectedContractForEdit && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-4 sm:p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-bold text-base text-white flex items-center gap-2">
                 <Pencil className="w-4 h-4 text-amber-400" />
@@ -1299,7 +1302,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-slate-300">ענף / תחום ביצוע *</label>
@@ -1359,7 +1362,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">איש קשר קבלן</label>
                   <input
@@ -1382,7 +1385,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">
                     חוזה מקורי ({isVatIncluded ? 'כולל מע״מ' : 'לפני מע״מ'}) *
@@ -1443,7 +1446,7 @@ export const ContractsManager: React.FC<ContractsManagerProps> = ({
                 );
               })()}
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">תאריך חתימה</label>
                   <input

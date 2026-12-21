@@ -692,7 +692,7 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
           <table className="w-full text-right text-xs">
             <thead className="bg-slate-950/60 text-slate-400 border-b border-slate-800 font-semibold">
               <tr>
-                <th className="py-3 px-4">ענף / תחום ביצוע</th>
+                <th className="py-3 px-4 sticky right-0 z-10 bg-slate-950">ענף / תחום ביצוע</th>
                 <th className="py-3 px-4 text-left">תקציב יעד מוקצה</th>
                 {showVatColumns ? (
                   <>
@@ -727,7 +727,8 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
               {items.length === 0 ? (
                 <tr>
                   <td colSpan={showVatColumns ? 13 : 9} className="py-12 text-center">
-                    <div className="max-w-md mx-auto space-y-3">
+                    {/* On a phone the table is wider than the screen: keep this message in the visible part */}
+                    <div className="sticky right-0 w-[calc(100vw-3rem)] sm:static sm:w-auto max-w-md sm:mx-auto space-y-3 px-2">
                       <div className="w-12 h-12 rounded-full bg-slate-800/80 border border-slate-700 flex items-center justify-center mx-auto text-amber-400">
                         <FileSpreadsheet className="w-6 h-6" />
                       </div>
@@ -759,7 +760,7 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
               ) : filteredItems.length === 0 ? (
                 <tr>
                   <td colSpan={showVatColumns ? 13 : 9} className="py-8 text-center text-slate-400">
-                    לא נמצאו ענפי בנייה התואמים לחיפוש או הסינון.
+                    <div className="sticky right-0 w-[calc(100vw-3rem)] sm:static sm:w-auto">לא נמצאו ענפי בנייה התואמים לחיפוש או הסינון.</div>
                   </td>
                 </tr>
               ) : (
@@ -776,8 +777,8 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
                   return (
                     <React.Fragment key={item.category}>
                       <tr className="hover:bg-slate-800/30 transition-colors group">
-                        {/* Category */}
-                        <td className="py-3 px-4 font-medium text-slate-100">
+                        {/* Category (stays in view while the numbers scroll on a phone) */}
+                        <td className="py-3 px-4 font-medium text-slate-100 sticky right-0 z-10 bg-slate-900">
                           <div className="flex items-center gap-2">
                             {(categoryContracts.length > 0 || categoryEstimates.length > 0) && (
                               <button
@@ -1119,7 +1120,7 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
             {/* Table Footer Totals */}
             <tfoot className="bg-slate-950/80 font-bold border-t border-slate-700 text-slate-100">
               <tr>
-                <td className="py-3.5 px-4 text-white">סה״כ כולל פרויקט</td>
+                <td className="py-3.5 px-4 text-white sticky right-0 z-10 bg-slate-950">סה״כ כולל פרויקט</td>
                 <td className="py-3.5 px-4 font-mono text-left">{formatCurrency(totals.targetBudget)}</td>
                 {showVatColumns ? (
                   <>
@@ -1168,7 +1169,7 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
 
       {/* Category Allocation Modal */}
       {allocationModalCategory && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
           <div className="bg-slate-900 border border-slate-700 w-full max-w-sm rounded-xl p-5 text-slate-100 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between border-b border-slate-800 pb-2.5">
               <h3 className="font-bold text-sm text-white flex items-center gap-2">

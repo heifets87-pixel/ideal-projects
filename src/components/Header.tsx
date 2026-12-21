@@ -66,6 +66,13 @@ export const Header: React.FC<HeaderProps> = ({
   urgentTasksCount,
 }) => {
   const [projectDropdownOpen, setProjectDropdownOpen] = React.useState(false);
+  const tabsRef = React.useRef<HTMLDivElement>(null);
+
+  // On a phone only a few tabs fit across, so keep the selected one in view.
+  React.useEffect(() => {
+    const el = tabsRef.current?.querySelector<HTMLElement>(`[data-tab="${currentTab}"]`);
+    el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [currentTab]);
 
   const navItems: { id: ActiveTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] = [
     { id: 'budget', label: 'דוח תקציבי בזמן אמת', icon: PieChart },
@@ -82,15 +89,15 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="no-print sticky top-0 z-40 bg-slate-950/90 backdrop-blur-md border-b border-slate-800 text-slate-100">
       {/* Top Bar Contract: 3 zones */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 h-16">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2 py-2 sm:py-0 sm:h-16">
         {/* Zone 1: Brand */}
         <div className="flex items-center gap-3 shrink-0">
-          <IdealLogo className="h-10 sm:h-12" />
+          <IdealLogo className="h-9 sm:h-12" />
         </div>
 
-        {/* Zone 2: Project Switcher & Edit */}
-        <div className="flex items-center gap-1.5">
-          <div className="relative">
+        {/* Zone 2: Project Switcher & Edit (own full-width row on phones) */}
+        <div className="order-last sm:order-none w-full sm:w-auto min-w-0 flex items-center gap-1.5">
+          <div className="relative flex-1 sm:flex-none min-w-0">
             <button
               onClick={() => {
                 if (projects.length === 0) {
@@ -99,10 +106,10 @@ export const Header: React.FC<HeaderProps> = ({
                   setProjectDropdownOpen(!projectDropdownOpen);
                 }
               }}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-slate-600 text-xs font-medium text-slate-200 transition-colors"
+              className="w-full sm:w-auto flex items-center gap-2 px-3 py-2 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-slate-600 text-sm sm:text-xs font-medium text-slate-200 transition-colors"
             >
               <span className={`w-2 h-2 rounded-full shrink-0 ${currentProject ? 'bg-emerald-400' : 'bg-amber-400'}`} />
-              <span className="max-w-[140px] sm:max-w-[220px] truncate">
+              <span className="flex-1 sm:flex-none min-w-0 text-right sm:max-w-[220px] truncate">
                 {currentProject ? currentProject.name : 'הקם פרויקט חדש +'}
               </span>
               {currentProject && (
@@ -120,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
 
           {projectDropdownOpen && (
-            <div className="absolute left-0 mt-2 w-80 bg-slate-900 border border-slate-700 rounded-lg shadow-xl py-1 z-50">
+            <div className="absolute left-0 right-0 sm:right-auto mt-2 sm:w-80 bg-slate-900 border border-slate-700 rounded-lg shadow-xl py-1 z-50">
               <div className="px-3 py-2 text-[11px] font-semibold text-slate-400 uppercase tracking-wider border-b border-slate-800 flex items-center justify-between">
                 <span>בחר פרויקט לניהול</span>
                 <span className="text-[10px] text-slate-500 font-mono font-normal">{projects.length} פרויקטים</span>
@@ -182,7 +189,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             onClick={onEditProject}
             title="ערוך תקציב יעד ופרטי פרויקט"
-            className="p-1.5 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-amber-400 text-slate-400 hover:text-amber-400 transition-colors"
+            className="p-2 sm:p-1.5 rounded-lg bg-slate-900 border border-slate-700/80 hover:border-amber-400 text-slate-400 hover:text-amber-400 transition-colors shrink-0"
           >
             <Pencil className="w-3.5 h-3.5" />
           </button>
@@ -191,7 +198,10 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Zone 3: Primary Actions */}
         <div className="flex items-center gap-2 shrink-0">
-          <PWAInstallButton variant="header" />
+          {/* On phones the install offer is the banner on the page, so the header stays narrow */}
+          <div className="hidden sm:flex">
+            <PWAInstallButton variant="header" />
+          </div>
 
           <button
             onClick={onOpenSyncBackup}
@@ -224,14 +234,15 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       {/* Navigation Sub-bar / Tabs */}
-      <div className="border-t border-slate-800/80 bg-slate-950/60 overflow-x-auto no-scrollbar">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 sm:gap-2 py-1.5 min-w-max">
+      <div ref={tabsRef} className="border-t border-slate-800/80 bg-slate-950/60 overflow-x-auto no-scrollbar">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 flex items-center gap-1 sm:gap-2 py-1.5 min-w-max">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.id;
             return (
               <button
                 key={item.id}
+                data-tab={item.id}
                 onClick={() => onTabChange(item.id)}
                 className={`flex items-center gap-2 px-3 py-1.5 rounded-md text-xs font-medium transition-all whitespace-nowrap ${
                   isActive
