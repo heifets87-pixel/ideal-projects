@@ -20,6 +20,7 @@ import {
 import { Project } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
 import { IdealLogo } from './IdealLogo';
+import { subscribeSync, SyncStatus } from '../sync/syncController';
 
 export type ActiveTab =
   | 'budget'
@@ -196,6 +197,7 @@ export const Header: React.FC<HeaderProps> = ({
           >
             <ArrowLeftRight className="w-3.5 h-3.5 text-amber-400" />
             <span className="hidden xl:inline text-xs font-medium">סנכרון והעברה</span>
+            <SyncDot />
           </button>
 
           <button
@@ -252,4 +254,32 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
     </header>
   );
+};
+
+/** Small dot on the sync button: green = synced, blue = syncing, amber = waiting/offline, red = error. */
+const SyncDot: React.FC = () => {
+  const [status, setStatus] = React.useState<SyncStatus | null>(null);
+  React.useEffect(() => subscribeSync(setStatus), []);
+  if (!status || status.phase === 'not_configured') return null;
+  const color =
+    status.phase === 'error'
+      ? 'bg-rose-500'
+      : status.phase === 'syncing'
+        ? 'bg-blue-400 animate-pulse'
+        : status.phase === 'offline' || status.phase === 'signed_out' || status.pendingChanges
+          ? 'bg-amber-400'
+          : 'bg-emerald-400';
+  const label =
+    status.phase === 'error'
+      ? 'הסנכרון נכשל'
+      : status.phase === 'syncing'
+        ? 'מסנכרן'
+        : status.phase === 'signed_out'
+          ? 'לא מחובר ל-OneDrive'
+          : status.phase === 'offline'
+            ? 'אין חיבור'
+            : status.pendingChanges
+              ? 'ממתין לסנכרון'
+              : 'מסונכרן';
+  return <span className={`w-2 h-2 rounded-full ${color}`} title={label} aria-label={label} />;
 };
