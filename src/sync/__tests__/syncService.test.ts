@@ -33,6 +33,15 @@ function fakeOneDrive() {
     async downloadAttachment(p) {
       return files.get(p)!;
     },
+    async writeOwnFile(p, text) {
+      files.set(p, new Blob([text]));
+    },
+    async listFolder() {
+      return [];
+    },
+    async listSubfolders() {
+      return [];
+    },
     raw: () => (file ? JSON.parse(file.text) : null),
     files,
   };
