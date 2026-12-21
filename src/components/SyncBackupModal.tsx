@@ -60,6 +60,24 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
     reader.onload = (event) => {
       try {
         const content = event.target?.result as string;
+        const summary = StorageService.inspectBackup(content);
+        if (!summary) {
+          setErrorMessage('הקובץ שנבחר אינו קובץ גיבוי של IDEAL. לא בוצע שום שינוי.');
+          setTimeout(() => setErrorMessage(null), 5000);
+          return;
+        }
+        const currentCount = StorageService.getProjects().length;
+        const backupDate = summary.exportedAt
+          ? new Date(summary.exportedAt).toLocaleDateString('he-IL')
+          : 'לא ידוע';
+        const approved = window.confirm(
+          `טעינת הגיבוי תחליף את כל הנתונים שבמכשיר הזה.\n\n` +
+            `כרגע במכשיר: ${currentCount} פרויקטים.\n` +
+            `בקובץ הגיבוי: ${summary.projectsCount} פרויקטים (מתאריך ${backupDate}).\n\n` +
+            `נתונים שהוזנו רק במכשיר הזה יימחקו. מומלץ להוריד קודם גיבוי של המכשיר הזה.\n\n` +
+            `להמשיך בטעינה?`
+        );
+        if (!approved) return;
         const success = StorageService.importBackup(content);
         if (success) {
           setSuccessMessage('הנתונים יובאו ושוחזרו בהצלחה!');
