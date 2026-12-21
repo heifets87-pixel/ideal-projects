@@ -1,0 +1,63 @@
+# Builds the app and publishes it to GitHub Pages:
+# https://heifets87-pixel.github.io/ideal-projects/
+# Runs on every push to main (and can be started by hand from the Actions tab).
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Check and test
+        run: |
+          npx tsc --noEmit
+          npx vitest run
+
+      - name: Build
+        run: npx vite build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+          # Optional: set these under Settings > Secrets and variables > Actions > Variables,
+          # so the OneDrive sync IDs do not need to be typed on each device.
+          VITE_MS_CLIENT_ID: ${{ vars.VITE_MS_CLIENT_ID }}
+          VITE_MS_TENANT_ID: ${{ vars.VITE_MS_TENANT_ID }}
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

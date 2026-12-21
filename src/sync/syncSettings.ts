@@ -53,6 +53,8 @@ export function isSyncConfigured(): boolean {
 
 /** The exact address to register as the redirect URI in Microsoft Entra. */
 export function getRedirectUri(): string {
-  return `${window.location.origin}/`;
+  // BASE_URL is '/' normally and '/ideal-projects/' on GitHub Pages
+  const base = ((import.meta as unknown as { env?: { BASE_URL?: string } }).env?.BASE_URL || '/').replace(/\/?$/, '/');
+  return `${window.location.origin}${base.startsWith('/') ? base : '/' + base}`;
 }
 
