@@ -24,6 +24,7 @@ import {
 import { Project, BudgetSummaryItem, TradeCategory, ContractorContract, CostEstimate } from '../types';
 import { formatCurrency, formatPercent, formatDate } from '../utils/formatters';
 import { calculateVat } from '../utils/vat';
+import { buildCsv } from '../utils/csv';
 
 interface BudgetReportProps {
   project: Project;
@@ -96,7 +97,7 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
   const handleExportCsv = () => {
     const headers = ['קטגוריה', 'תקציב יעד מוקצה', 'חוזים חתומים', 'חריגות מאושרות', 'סה״כ התחייבות', 'שולם בפועל', 'אומדן יתרה', 'צפי לסיום', 'סטייה תקציבית'];
     const rows = filteredItems.map((it) => [
-      `"${it.category}"`,
+      it.category,
       it.targetBudget > 0 ? it.targetBudget : 'לא הוקצה',
       it.signedContractsTotal,
       it.approvedChangesTotal,
@@ -107,7 +108,7 @@ export const BudgetReport: React.FC<BudgetReportProps> = ({
       it.targetBudget > 0 ? it.variance : '-',
     ]);
 
-    const csvContent = '\uFEFF' + [headers.join(','), ...rows.map((e) => e.join(','))].join('\n');
+    const csvContent = buildCsv([headers, ...rows]);
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');

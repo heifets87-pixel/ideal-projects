@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { StorageService } from './services/storageService';
+import { StorageService, STORAGE_ERROR_EVENT } from './services/storageService';
 import {
   Project,
   ContractorContract,
@@ -43,6 +43,14 @@ export default function App() {
   const [isPrintReportModalOpen, setIsPrintReportModalOpen] = useState(false);
   const [isSyncBackupModalOpen, setIsSyncBackupModalOpen] = useState(false);
   const [navCategoryFilter, setNavCategoryFilter] = useState<TradeCategory | undefined>(undefined);
+  const [storageError, setStorageError] = useState(false);
+
+  // Warn when the device refuses to save (usually because browser storage is full)
+  useEffect(() => {
+    const onStorageError = () => setStorageError(true);
+    window.addEventListener(STORAGE_ERROR_EVENT, onStorageError);
+    return () => window.removeEventListener(STORAGE_ERROR_EVENT, onStorageError);
+  }, []);
 
   // Load all data on mount
   useEffect(() => {
@@ -279,8 +287,13 @@ export default function App() {
     };
     const allDocs = StorageService.getDocuments();
     const updated = [newDoc, ...allDocs];
-    StorageService.saveDocuments(updated);
+    if (!StorageService.saveDocuments(updated)) {
+      // Roll back: the device refused to store the file, so do not show it as saved.
+      StorageService.saveDocuments(allDocs);
+      return false;
+    }
     setDocuments(updated.filter((d) => d.projectId === currentProjectId));
+    return true;
   };
 
   const handleDeleteDocument = (id: string) => {
@@ -411,6 +424,26 @@ export default function App() {
 
       {/* Main Workspace Viewport */}
       <main className={`flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 ${isPrintReportModalOpen ? 'no-print' : ''}`}>
+        {storageError && (
+          <div
+            role="alert"
+            className="mb-4 p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-red-200 text-sm flex items-start justify-between gap-3 no-print"
+          >
+            <div>
+              <div className="font-bold text-red-300 mb-1">השמירה במכשיר נכשלה – האחסון מלא</div>
+              <div>
+                השינוי האחרון לא נשמר ועלול להיעלם אחרי רענון הדף. מומלץ למחוק מסמכים גדולים ממאגר המסמכים
+                ולהוריד קובץ גיבוי דרך ״סנכרון והעברה״.
+              </div>
+            </div>
+            <button
+              onClick={() => setStorageError(false)}
+              className="text-red-300 hover:text-white text-xs font-semibold shrink-0"
+            >
+              סגור
+            </button>
+          </div>
+        )}
         {/* Mobile PWA Install Banner */}
         <PWAInstallButton variant="banner" className="mb-4 sm:hidden" />
 

@@ -19,10 +19,14 @@ import { ProjectDocument, Project, DocumentCategory } from '../types';
 import { StorageService } from '../services/storageService';
 import { formatDate, formatFileSize } from '../utils/formatters';
 
+/** Browser storage is about 5MB in total, and files are stored as text (about 1.37x larger). */
+const MAX_FILE_BYTES = 2 * 1024 * 1024;
+
 interface DocumentsManagerProps {
   project: Project;
   documents: ProjectDocument[];
-  onAddDocument: (doc: Omit<ProjectDocument, 'id' | 'uploadedAt'>) => void;
+  /** Returns false if the device could not store the document. */
+  onAddDocument: (doc: Omit<ProjectDocument, 'id' | 'uploadedAt'>) => boolean;
   onDeleteDocument: (id: string) => void;
 }
 
@@ -78,6 +82,15 @@ export const DocumentsManager: React.FC<DocumentsManagerProps> = ({
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    if (file && file.size > MAX_FILE_BYTES) {
+      window.alert(
+        `הקובץ "${file.name}" גדול מדי (${formatFileSize(file.size)}).\n` +
+          `ניתן לשמור במכשיר קבצים עד ${formatFileSize(MAX_FILE_BYTES)}. ` +
+          `לקבצים גדולים יותר מומלץ לשמור אותם ב-OneDrive ולרשום כאן רק את שם המסמך.`
+      );
+      e.target.value = '';
+      return;
+    }
     if (file) {
       setSelectedFile(file);
       if (!title) {
@@ -108,7 +121,7 @@ export const DocumentsManager: React.FC<DocumentsManagerProps> = ({
     const fileSize = selectedFile ? selectedFile.size : 1024 * 1024 * 1.5;
     const fileType = selectedFile ? selectedFile.type : 'application/pdf';
 
-    onAddDocument({
+    const saved = onAddDocument({
       projectId: project.id,
       title: title.trim(),
       category: finalCategory,
@@ -118,6 +131,14 @@ export const DocumentsManager: React.FC<DocumentsManagerProps> = ({
       dataUrl: fileBase64 || undefined,
       notes: notes.trim(),
     });
+
+    if (!saved) {
+      window.alert(
+        'לא ניתן לשמור את הקובץ: האחסון במכשיר מלא.\n' +
+          'המסמך לא נשמר. מחק מסמכים גדולים ממאגר המסמכים ונסה שוב.'
+      );
+      return;
+    }
 
     // Reset Form
     setTitle('');

@@ -305,7 +305,9 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                         <Calendar className="w-3.5 h-3.5 text-slate-500" />
                         <span>לו״ז יעד: {formatDate(task.dueDate)}</span>
                         {!isCompleted && daysLeft >= 0 && daysLeft <= 5 && (
-                          <span className="text-amber-400 font-sans font-semibold">({daysLeft} ימים נותרו)</span>
+                          <span className="text-amber-400 font-sans font-semibold">
+                            ({daysLeft === 0 ? 'היום' : daysLeft === 1 ? 'מחר' : `${daysLeft} ימים נותרו`})
+                          </span>
                         )}
                       </div>
                     </div>

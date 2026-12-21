@@ -117,6 +117,9 @@ export const ALL_DOC_CATEGORIES = [
 
 export const ALL_TASK_CATEGORIES = ['תוכניות', 'תקציב', 'קבלנים', 'יועצים', 'בטיחות', 'שטח'];
 
+/** Fired on window when saving to the device fails (for example, storage is full). */
+export const STORAGE_ERROR_EVENT = 'ideal-storage-error';
+
 const memoryStorageFallback: Record<string, string> = {};
 
 const safeStorage = {
@@ -132,14 +135,21 @@ const safeStorage = {
       ? memoryStorageFallback[key]
       : null;
   },
-  setItem(key: string, value: string): void {
+  /** Returns false when the device refused to save (usually: storage is full). */
+  setItem(key: string, value: string): boolean {
     memoryStorageFallback[key] = value;
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(key, value);
       }
+      return true;
     } catch {
-      // Ignore SecurityError / QuotaExceededError and keep in-memory copy
+      // SecurityError / QuotaExceededError: keep the in-memory copy for this session,
+      // but tell the app so the user is warned that the change will not survive a reload.
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new CustomEvent(STORAGE_ERROR_EVENT, { detail: { key } }));
+      }
+      return false;
     }
   },
   removeItem(key: string): void {
@@ -359,8 +369,9 @@ export class StorageService {
     return projectId ? items.filter((d) => d && d.projectId === projectId) : items;
   }
 
-  static saveDocuments(docs: ProjectDocument[]) {
-    safeStorage.setItem(KEYS.DOCUMENTS, JSON.stringify(docs));
+  /** Returns false if the device could not store the documents (storage full). */
+  static saveDocuments(docs: ProjectDocument[]): boolean {
+    return safeStorage.setItem(KEYS.DOCUMENTS, JSON.stringify(docs));
   }
 
   static getTimelineItems(projectId?: string): TimelineItem[] {
@@ -816,7 +827,31 @@ export class StorageService {
     return JSON.stringify(backupData, null, 2);
   }
 
+  /**
+   * Checks that a file really is an IDEAL backup before anything is written.
+   * Returns a short summary for the confirmation message, or null if invalid.
+   */
+  static inspectBackup(jsonString: string): { projectsCount: number; exportedAt: string } | null {
+    try {
+      const data = JSON.parse(jsonString);
+      if (!data || typeof data !== 'object') return null;
+      if (data.version !== 'ideal_backup_v1') return null;
+      if (!Array.isArray(data.projects)) return null;
+      const listKeys = ['contracts', 'estimates', 'plans', 'consultants', 'tasks', 'documents', 'timeline'];
+      for (const key of listKeys) {
+        if (data[key] !== undefined && !Array.isArray(data[key])) return null;
+      }
+      return {
+        projectsCount: data.projects.length,
+        exportedAt: typeof data.exportedAt === 'string' ? data.exportedAt : '',
+      };
+    } catch {
+      return null;
+    }
+  }
+
   static importBackup(jsonString: string): boolean {
+    if (!this.inspectBackup(jsonString)) return false;
     try {
       const data = JSON.parse(jsonString);
       if (Array.isArray(data.projects)) {

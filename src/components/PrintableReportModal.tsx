@@ -36,6 +36,7 @@ import {
 } from '../types';
 import { formatCurrency, formatDate, formatPercent } from '../utils/formatters';
 import { calculateVat } from '../utils/vat';
+import { buildCsv } from '../utils/csv';
 
 interface PrintableReportModalProps {
   isOpen: boolean;
@@ -233,7 +234,7 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
 
     items.forEach((it) => {
       csvRows.push([
-        `"${it.category}"`,
+        it.category,
         String(it.targetBudget),
         String(it.signedContractsTotal),
         String(it.approvedChangesTotal),
@@ -246,7 +247,7 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
     });
 
     csvRows.push([
-      '"סה״כ פרויקט"',
+      'סה״כ פרויקט',
       String(totals.targetBudget),
       String(totals.signedContracts),
       String(totals.approvedChanges),
@@ -278,9 +279,9 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
         const committed = (c.originalAmount || 0) + (c.approvedChangeOrders || 0);
         const rem = committed - (c.paidToDate || 0);
         csvRows.push([
-          `"${c.contractNumber}"`,
-          `"${c.contractorName}"`,
-          `"${c.category}"`,
+          c.contractNumber,
+          c.contractorName,
+          c.category,
           c.signedDate || '',
           String(c.originalAmount),
           String(c.approvedChangeOrders),
@@ -292,9 +293,9 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
         if (Array.isArray(c.changeOrders) && c.changeOrders.length > 0) {
           c.changeOrders.forEach((co, idx) => {
             csvRows.push([
-              `"  ↳ חריגה #${idx + 1}"`,
-              `"נימוק: ${co.reason || ''}"`,
-              `"מאשר: ${co.approvedBy || '-'}"`,
+              `  ↳ חריגה #${idx + 1}`,
+              `נימוק: ${co.reason || ''}`,
+              `מאשר: ${co.approvedBy || '-'}`,
               co.date || '',
               '',
               `+${co.amount || 0}`,
@@ -307,7 +308,7 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
       });
     }
 
-    const csvContent = '\uFEFF' + csvRows.map((row) => row.join(',')).join('\n');
+    const csvContent = buildCsv(csvRows);
     const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
