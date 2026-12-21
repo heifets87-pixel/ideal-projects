@@ -4,8 +4,13 @@ import path from 'path';
 import {defineConfig} from 'vite';
 import {VitePWA} from 'vite-plugin-pwa';
 
+// The address path the app is served from. '/' by default (local, AI Studio);
+// the GitHub Pages build sets BASE_PATH=/ideal-projects/ (see .github/workflows/deploy-pages.yml).
+const base = process.env.BASE_PATH || '/';
+
 export default defineConfig(() => {
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -13,7 +18,7 @@ export default defineConfig(() => {
         registerType: 'autoUpdate',
         includeAssets: ['favicon.ico', 'favicon-96x96.png', 'apple-touch-icon.png', 'pwa-192x192.png', 'pwa-512x512.png'],
         manifest: {
-          id: '/',
+          id: base,
           name: 'IDEAL - ניהול ופיקוח פרויקטים',
           short_name: 'IDEAL',
           description: 'מערכת ניהול תקציב, פיקוח הנדסי, לוחות זמנים ומסמכים לפרויקטים',
@@ -21,25 +26,25 @@ export default defineConfig(() => {
           background_color: '#020617',
           display: 'standalone',
           orientation: 'any',
-          start_url: '/',
-          scope: '/',
+          start_url: base,
+          scope: base,
           lang: 'he',
           dir: 'rtl',
           icons: [
             {
-              src: '/pwa-192x192.png',
+              src: 'pwa-192x192.png',
               sizes: '192x192',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-512x512.png',
+              src: 'pwa-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'any',
             },
             {
-              src: '/pwa-maskable-512x512.png',
+              src: 'pwa-maskable-512x512.png',
               sizes: '512x512',
               type: 'image/png',
               purpose: 'maskable',
