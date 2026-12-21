@@ -1,0 +1,6 @@
+{
+  "name": "בנאיPro - ניהול פרויקטי בנייה ותקציב",
+  "description": "מערכת מקיפה לניהול פרויקטי בנייה, מעקב תקציב ועלויות בזמן אמת, תוכניות, קבלנים, מתכננים, מסמכים ומשימות דחופות",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
