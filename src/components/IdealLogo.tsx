@@ -7,15 +7,15 @@ interface IdealLogoProps {
 
 /**
  * The IDEAL פרויקטים logo (יעוץ · ניהול · פיקוח).
- * The image has a light background, so it sits on a light rounded card
- * to stay readable on the app's dark screens.
+ * The image is transparent; on screen it sits on a light rounded card to stay
+ * readable on the app's dark screens, and in print it sits directly on the paper.
  */
 export const IdealLogo: React.FC<IdealLogoProps> = ({ className = 'h-11' }) => {
   return (
     <img
       src={idealLogoUrl}
       alt="IDEAL פרויקטים – יעוץ, ניהול, פיקוח"
-      className={`w-auto rounded-lg bg-[#f7f7f7] object-contain select-none ${className}`}
+      className={`w-auto rounded-lg bg-[#f7f7f7] print:bg-transparent print:rounded-none object-contain select-none ${className}`}
       draggable={false}
     />
   );
