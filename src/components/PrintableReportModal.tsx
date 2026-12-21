@@ -37,6 +37,7 @@ import {
 import { formatCurrency, formatDate, formatPercent } from '../utils/formatters';
 import { calculateVat } from '../utils/vat';
 import { buildCsv } from '../utils/csv';
+import { IdealLogo } from './IdealLogo';
 
 interface PrintableReportModalProps {
   isOpen: boolean;
@@ -659,6 +660,8 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
         >
           {/* Document Header */}
           <div className="flex flex-col sm:flex-row sm:items-start justify-between pb-6 border-b-2 border-slate-700 print:border-black gap-4">
+            <div className="flex items-start gap-4">
+              <IdealLogo className="h-16 sm:h-20 print:h-20 shrink-0 p-1.5 print:p-0" />
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-xs font-mono uppercase tracking-wider text-amber-400 print:text-amber-900 font-bold">
@@ -683,6 +686,7 @@ export const PrintableReportModal: React.FC<PrintableReportModalProps> = ({
               <p className="text-xs text-slate-400 print:text-gray-600 mt-0.5">
                 קוד פרויקט: <span className="font-mono font-semibold">{project.code}</span> · מנהל פרויקט: <strong>{project.managerName}</strong> · מפקח: <strong>{project.inspectorName}</strong>
               </p>
+            </div>
             </div>
 
             <div className="text-right sm:text-left print:text-left text-xs text-slate-300 print:text-gray-700 font-mono space-y-0.5 shrink-0 bg-slate-950/40 print:bg-gray-50 p-3 rounded-lg border border-slate-800 print:border-gray-300">

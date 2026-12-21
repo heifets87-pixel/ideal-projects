@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { Project } from '../types';
 import { PWAInstallButton } from './PWAInstallButton';
-import { IdealLogoIcon } from './IdealLogo';
+import { IdealLogo } from './IdealLogo';
 
 export type ActiveTab =
   | 'budget'
@@ -81,17 +81,7 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center justify-between gap-4 h-16">
         {/* Zone 1: Brand */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="shrink-0 flex items-center justify-center">
-            <IdealLogoIcon className="w-10 h-10 shadow-lg shadow-amber-500/10" />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xl font-black tracking-wider text-white whitespace-nowrap block leading-none font-mono">
-              IDEAL
-            </span>
-            <span className="text-[10px] font-semibold text-amber-400 tracking-wider leading-tight mt-0.5">
-              ניהול ופיקוח פרויקטים
-            </span>
-          </div>
+          <IdealLogo className="h-10 sm:h-12" />
         </div>
 
         {/* Zone 2: Project Switcher & Edit */}

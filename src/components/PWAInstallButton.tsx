@@ -16,7 +16,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall, PlatformType } from '../hooks/usePWAInstall';
 import { useOnlineStatus } from '../hooks/useOnlineStatus';
-import { IdealLogoIcon } from './IdealLogo';
+import { IdealLogo } from './IdealLogo';
 
 interface PWAInstallButtonProps {
   variant?: 'header' | 'banner' | 'card';
@@ -225,9 +225,7 @@ const InstallModal: React.FC<InstallModalProps> = ({
         {/* Header */}
         <div className="flex items-center justify-between border-b border-slate-800 pb-3">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center font-bold">
-              <IdealLogoIcon className="w-7 h-7" />
-            </div>
+            <IdealLogo className="h-10" />
             <div>
               <h3 className="font-bold text-base text-white">הורדה והתקנה של IDEAL</h3>
               <p className="text-[11px] text-slate-400">
