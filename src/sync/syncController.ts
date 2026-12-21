@@ -11,7 +11,9 @@ import {
 } from '../services/storageService';
 import { ConflictEntry, AnyRecord } from './syncModel';
 import { runSync, InvalidRemoteFileError } from './syncService';
-import { createOneDriveClient, GraphError } from './oneDriveClient';
+import { createOneDriveClient, GraphError, OneDriveApi, OneDriveFile } from './oneDriveClient';
+import { sharedProjects, projectsListKey, projectsListFile } from './projectsList';
+import { PROJECTS_LIST_FILE, INSPECTION_REPORTS_ROOT } from './oneDriveNames';
 import { isSyncConfigured, saveSyncSettings, SyncSettings } from './syncSettings';
 
 /** The Microsoft sign-in library is large, so it is loaded only when sync is set up. */
@@ -20,6 +22,7 @@ const loadAuth = () => import('./msAuth');
 const DOCUMENTS_KEY = 'ideal_documents_v2';
 const STATE_KEY = 'ideal_sync_state_v1';
 const CONFLICTS_KEY = 'ideal_sync_conflicts_v1';
+const PROJECTS_LIST_KEY = 'ideal_sync_projects_list_v1';
 const MAX_CONFLICTS = 50;
 const AUTO_INTERVAL_MS = 2 * 60 * 1000;
 const CHANGE_DELAY_MS = 3000;
@@ -145,17 +148,19 @@ export async function syncNow(): Promise<void> {
   setStatus({ phase: 'syncing', errorMessage: undefined });
   try {
     const auth = await loadAuth();
+    const api = createOneDriveClient(auth.getAccessToken);
     const outcome = await runSync({
       store: {
         getSnapshot: () => StorageService.getSyncSnapshot(),
         apply: (snap, changed) => StorageService.applySyncedSnapshot(snap, changed),
       },
-      api: createOneDriveClient(auth.getAccessToken),
+      api,
       collectionKeys: SYNC_COLLECTION_KEYS,
       listKeys: SYNC_LIST_KEYS,
       documentsKey: DOCUMENTS_KEY,
       deviceLabel: deviceLabel(),
     });
+    await publishProjectsList(api);
     let conflicts = status.conflicts;
     if (outcome.conflicts.length) {
       conflicts = [...outcome.conflicts, ...conflicts].slice(0, MAX_CONFLICTS);
@@ -252,6 +257,42 @@ export function dismissConflict(index: number) {
   const conflicts = status.conflicts.filter((_, i) => i !== index);
   saveConflicts(conflicts);
   setStatus({ conflicts });
+}
+
+/**
+ * Writes the project list for IDEAL פיקוח when it changed. Best effort: a failure here
+ * does not fail the sync, and it is tried again on the next sync.
+ */
+async function publishProjectsList(api: OneDriveApi) {
+  try {
+    const list = sharedProjects(StorageService.getProjects() as unknown as Record<string, unknown>[]);
+    const key = projectsListKey(list);
+    if (localStorage.getItem(PROJECTS_LIST_KEY) === key) return;
+    await api.writeOwnFile(PROJECTS_LIST_FILE, projectsListFile(list), 'application/json');
+    localStorage.setItem(PROJECTS_LIST_KEY, key);
+  } catch (err) {
+    console.warn('Could not write the project list for IDEAL פיקוח', err);
+  }
+}
+
+export interface InspectionFolder {
+  folderName: string;
+  files: OneDriveFile[];
+}
+
+/** All report PDFs that IDEAL פיקוח saved to OneDrive, one group per project folder (read only). */
+export async function listInspectionReports(): Promise<InspectionFolder[]> {
+  const auth = await loadAuth();
+  const api = createOneDriveClient(auth.getAccessToken);
+  const folders = await api.listSubfolders(INSPECTION_REPORTS_ROOT);
+  const groups: InspectionFolder[] = [];
+  for (const folderName of folders) {
+    const files = (await api.listFolder(`${INSPECTION_REPORTS_ROOT}/${folderName}`))
+      .filter((f) => /\.pdf$/i.test(f.name))
+      .sort((a, b) => (a.modifiedAt < b.modifiedAt ? 1 : -1));
+    groups.push({ folderName, files });
+  }
+  return groups;
 }
 
 /** Downloads an attached file that was uploaded from another device. */

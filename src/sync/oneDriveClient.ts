@@ -24,6 +24,13 @@ export interface RemoteDataFile {
   eTag: string;
 }
 
+export interface OneDriveFile {
+  name: string;
+  path: string;
+  size: number;
+  modifiedAt: string;
+}
+
 export interface OneDriveApi {
   /** Returns null if the data file does not exist yet. */
   readDataFile(): Promise<RemoteDataFile | null>;
@@ -31,6 +38,12 @@ export interface OneDriveApi {
   writeDataFile(text: string, eTag: string | null): Promise<string>;
   uploadAttachment(docId: string, fileName: string, data: Blob): Promise<string>;
   downloadAttachment(path: string): Promise<Blob>;
+  /** Overwrites a whole file that only this app writes (e.g. the project list). */
+  writeOwnFile(path: string, text: string, contentType: string): Promise<void>;
+  /** Files in a folder; an empty list if the folder does not exist. */
+  listFolder(path: string): Promise<OneDriveFile[]>;
+  /** Names of the sub-folders of a folder; an empty list if the folder does not exist. */
+  listSubfolders(path: string): Promise<string[]>;
 }
 
 const encodePath = (path: string) => path.split('/').map(encodeURIComponent).join('/');
@@ -47,6 +60,30 @@ export function createOneDriveClient(getToken: () => Promise<string | null>): On
     const headers = new Headers(init.headers);
     headers.set('Authorization', `Bearer ${token}`);
     return fetch(url, { ...init, headers });
+  }
+
+  // Create missing folders on the way (Graph does not promise to create parents on upload).
+  const knownFolders = new Set<string>();
+  async function ensureFolder(folder: string): Promise<void> {
+    const parts = folder.split('/').filter(Boolean);
+    for (let i = 0; i < parts.length; i++) {
+      const path = parts.slice(0, i + 1).join('/');
+      if (knownFolders.has(path)) continue;
+      const res = await call(`${GRAPH}/me/drive/root:/${encodePath(path)}`);
+      if (res.status === 404) {
+        const parent = parts.slice(0, i).join('/');
+        const url = parent ? `${GRAPH}/me/drive/root:/${encodePath(parent)}:/children` : `${GRAPH}/me/drive/root/children`;
+        const created = await call(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: parts[i], folder: {}, '@microsoft.graph.conflictBehavior': 'fail' }),
+        });
+        if (!created.ok && created.status !== 409) throw new GraphError(created.status, await created.text());
+      } else if (!res.ok) {
+        throw new GraphError(res.status, await res.text());
+      }
+      knownFolders.add(path);
+    }
   }
 
   async function itemMeta(path: string): Promise<{ eTag: string; downloadUrl: string } | null> {
@@ -72,6 +109,7 @@ export function createOneDriveClient(getToken: () => Promise<string | null>): On
         (eTag ? '' : '?@microsoft.graph.conflictBehavior=fail');
       const headers: Record<string, string> = { 'Content-Type': 'application/json' };
       if (eTag) headers['If-Match'] = eTag;
+      else await ensureFolder(ONEDRIVE_FOLDER);
       const res = await call(url, { method: 'PUT', headers, body: text });
       if (res.status === 412 || res.status === 409) throw new PreconditionFailedError();
       if (!res.ok) throw new GraphError(res.status, await res.text());
@@ -79,7 +117,9 @@ export function createOneDriveClient(getToken: () => Promise<string | null>): On
     },
 
     async uploadAttachment(docId, fileName, data) {
-      const path = `${ONEDRIVE_FOLDER}/files/${safeFileName(docId)}/${safeFileName(fileName)}`;
+      const folder = `${ONEDRIVE_FOLDER}/files/${safeFileName(docId)}`;
+      const path = `${folder}/${safeFileName(fileName)}`;
+      await ensureFolder(folder);
       const res = await call(`${GRAPH}/me/drive/root:/${encodePath(path)}:/content`, {
         method: 'PUT',
         headers: { 'Content-Type': data.type || 'application/octet-stream' },
@@ -87,6 +127,48 @@ export function createOneDriveClient(getToken: () => Promise<string | null>): On
       });
       if (!res.ok) throw new GraphError(res.status, await res.text());
       return path;
+    },
+
+    async writeOwnFile(path, text, contentType) {
+      await ensureFolder(path.split('/').slice(0, -1).join('/'));
+      const res = await call(`${GRAPH}/me/drive/root:/${encodePath(path)}:/content`, {
+        method: 'PUT',
+        headers: { 'Content-Type': contentType },
+        body: text,
+      });
+      if (!res.ok) throw new GraphError(res.status, await res.text());
+    },
+
+    async listFolder(path) {
+      const out: OneDriveFile[] = [];
+      let url: string | null =
+        `${GRAPH}/me/drive/root:/${encodePath(path)}:/children?$select=name,size,lastModifiedDateTime,file&$top=200`;
+      while (url) {
+        const res = await call(url);
+        if (res.status === 404) return [];
+        if (!res.ok) throw new GraphError(res.status, await res.text());
+        const json = await res.json();
+        for (const it of json.value || []) {
+          if (!it.file) continue; // skip sub-folders
+          out.push({ name: it.name, path: `${path}/${it.name}`, size: it.size || 0, modifiedAt: it.lastModifiedDateTime || '' });
+        }
+        url = json['@odata.nextLink'] || null;
+      }
+      return out;
+    },
+
+    async listSubfolders(path) {
+      const out: string[] = [];
+      let url: string | null = `${GRAPH}/me/drive/root:/${encodePath(path)}:/children?$select=name,folder&$top=200`;
+      while (url) {
+        const res = await call(url);
+        if (res.status === 404) return [];
+        if (!res.ok) throw new GraphError(res.status, await res.text());
+        const json = await res.json();
+        for (const it of json.value || []) if (it.folder) out.push(it.name);
+        url = json['@odata.nextLink'] || null;
+      }
+      return out;
     },
 
     async downloadAttachment(path) {

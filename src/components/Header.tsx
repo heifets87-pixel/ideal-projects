@@ -8,6 +8,7 @@ import {
   Users2,
   CheckSquare2,
   FolderOpen,
+  ClipboardCheck,
   Printer,
   Plus,
   ChevronDown,
@@ -30,7 +31,8 @@ export type ActiveTab =
   | 'estimates'
   | 'consultants'
   | 'tasks'
-  | 'documents';
+  | 'documents'
+  | 'inspections';
 
 interface HeaderProps {
   currentTab: ActiveTab;
@@ -74,6 +76,7 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'consultants', label: 'מתכננים ויועצים', icon: Users2 },
     { id: 'tasks', label: 'משימות דחופות', icon: CheckSquare2, badge: urgentTasksCount > 0 ? urgentTasksCount : undefined },
     { id: 'documents', label: 'מסמכים וקבצים', icon: FolderOpen },
+    { id: 'inspections', label: 'דוחות פיקוח', icon: ClipboardCheck },
   ];
 
   return (

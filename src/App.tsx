@@ -21,6 +21,7 @@ import { EstimatesManager } from './components/EstimatesManager';
 import { ConsultantsManager } from './components/ConsultantsManager';
 import { TasksManager } from './components/TasksManager';
 import { DocumentsManager } from './components/DocumentsManager';
+import { InspectionReports } from './components/InspectionReports';
 import { PrintableReportModal } from './components/PrintableReportModal';
 import { NewProjectModal } from './components/NewProjectModal';
 import { SyncBackupModal } from './components/SyncBackupModal';
@@ -597,6 +598,10 @@ export default function App() {
                 onAddDocument={handleAddDocument}
                 onDeleteDocument={handleDeleteDocument}
               />
+            )}
+
+            {activeTab === 'inspections' && (
+              <InspectionReports projects={projects} currentProject={currentProject} />
             )}
           </>
         )}
