@@ -940,7 +940,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
       >
         {/* Gantt Legend Header */}
         <div className="p-3 border-b border-slate-800/80 bg-slate-950/60 flex flex-wrap items-center justify-between text-xs text-slate-400 gap-2">
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded bg-blue-500 inline-block" /> שלב עבודה פעיל
             </span>
@@ -977,8 +977,8 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
 
       {/* Add Timeline Item Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-4 sm:p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-bold text-base text-white flex items-center gap-2">
                 <Plus className="w-4 h-4 text-amber-400" />
@@ -1002,7 +1002,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">סוג פריט בלו״ז *</label>
                   <select
@@ -1119,7 +1119,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">אחראי / קבלן מבצע</label>
                   <input
@@ -1189,8 +1189,8 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
 
       {/* Edit Timeline Item Modal */}
       {selectedItemForEdit && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-4 sm:p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="font-bold text-base text-white">עדכון התקדמות בלו״ז</h3>
@@ -1304,7 +1304,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
                 )}
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">אחוז התקדמות בפועל (%)</label>
                   <input

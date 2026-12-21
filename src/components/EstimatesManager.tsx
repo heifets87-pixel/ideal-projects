@@ -431,8 +431,8 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
 
       {/* Convert Estimate to Contract Modal */}
       {convertingEstimate && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-xl p-6 text-slate-100 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-md rounded-xl p-4 sm:p-6 text-slate-100 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <div>
                 <h3 className="font-bold text-white text-base flex items-center gap-2">
@@ -550,8 +550,8 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
 
       {/* Add New Estimate Modal */}
       {isAddModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-6 text-slate-100 space-y-4">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-4 sm:p-6 text-slate-100 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-bold text-base text-white flex items-center gap-2">
                 <Plus className="w-4 h-4 text-blue-400" />
@@ -578,7 +578,7 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-slate-300">ענף ביצוע *</label>
@@ -641,7 +641,7 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">
                     סכום אומדן ({isVatIncluded ? 'כולל מע״מ' : 'לפני מע״מ'}) *
@@ -698,7 +698,7 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
                 );
               })()}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">תאריך יעד לסגירת הסכם</label>
                   <input
@@ -753,8 +753,8 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
 
       {/* Edit Estimate Modal */}
       {selectedEstimateForEdit && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-start sm:items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-slate-900 border border-slate-700 w-full max-w-lg rounded-xl shadow-2xl p-4 sm:p-6 text-slate-100 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="font-bold text-base text-white flex items-center gap-2">
                 <Pencil className="w-4 h-4 text-blue-400" />
@@ -781,7 +781,7 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <div className="flex items-center justify-between mb-1">
                     <label className="text-slate-300">ענף / תחום ביצוע *</label>
@@ -880,7 +880,7 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
                 );
               })()}
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">טווח הערכה מינימום (₪)</label>
                   <input
@@ -903,7 +903,7 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-300 mb-1">תאריך יעד לסגירת הסכם</label>
                   <input

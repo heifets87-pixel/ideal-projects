@@ -11,6 +11,19 @@
   }
 }
 
+/* Phones: the screen never scrolls sideways as a whole. Wide content (tables,
+   the gantt, chip rows) scrolls inside its own box, and the browser does not
+   enlarge text by itself. */
+@media screen {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  #root {
+    overflow-x: clip;
+  }
+}
+
 /* Custom scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
