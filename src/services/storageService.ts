@@ -11,6 +11,7 @@ import {
   TimelineItem,
 } from '../types';
 import { calculateVat } from '../utils/vat';
+import { trackLocalChanges, AnyRecord, MetaMap, SyncSnapshot } from '../sync/syncModel';
 import {
   INITIAL_PROJECTS,
   INITIAL_CONTRACTS,
@@ -41,6 +42,28 @@ const KEYS = {
 };
 
 // Legacy keys from earlier version to purge
+/** Lists of records (each with an id) that are synced between devices. */
+export const SYNC_COLLECTION_KEYS = [
+  KEYS.PROJECTS,
+  KEYS.CONTRACTS,
+  KEYS.ESTIMATES,
+  KEYS.PLANS,
+  KEYS.CONSULTANTS,
+  KEYS.TASKS,
+  KEYS.DOCUMENTS,
+  KEYS.TIMELINE,
+];
+/** Simple lists of names (custom categories, roles...) that are synced as a union. */
+export const SYNC_LIST_KEYS = [
+  KEYS.CUSTOM_CATEGORIES,
+  KEYS.CUSTOM_ROLES,
+  KEYS.CUSTOM_DISCIPLINES,
+  KEYS.CUSTOM_DOC_CATEGORIES,
+  KEYS.CUSTOM_TASK_CATEGORIES,
+];
+const SYNC_COLLECTION_KEY_SET = new Set<string>(SYNC_COLLECTION_KEYS);
+const SYNC_LIST_KEY_SET = new Set<string>(SYNC_LIST_KEYS);
+
 const LEGACY_KEYS = [
   'banaipro_projects_v1',
   'banaipro_current_project_id_v1',
@@ -117,8 +140,17 @@ export const ALL_DOC_CATEGORIES = [
 
 export const ALL_TASK_CATEGORIES = ['תוכניות', 'תקציב', 'קבלנים', 'יועצים', 'בטיחות', 'שטח'];
 
+
 /** Fired on window when saving to the device fails (for example, storage is full). */
 export const STORAGE_ERROR_EVENT = 'ideal-storage-error';
+
+/** Fired on window after a change made on this device to data that is synced. */
+export const LOCAL_CHANGE_EVENT = 'ideal-local-change';
+/** Fired on window after synced data from another device was written here. */
+export const DATA_CHANGED_EVENT = 'ideal-data-changed';
+
+const SYNC_META_KEY = 'ideal_sync_meta_v1';
+const syncTracking = { suppressed: false, recordDeletes: true };
 
 const memoryStorageFallback: Record<string, string> = {};
 
@@ -137,11 +169,15 @@ const safeStorage = {
   },
   /** Returns false when the device refused to save (usually: storage is full). */
   setItem(key: string, value: string): boolean {
+    const trackedCollection = !syncTracking.suppressed && SYNC_COLLECTION_KEY_SET.has(key);
+    const previous = trackedCollection ? this.getItem(key) : null;
     memoryStorageFallback[key] = value;
     try {
       if (typeof window !== 'undefined' && window.localStorage) {
         window.localStorage.setItem(key, value);
       }
+      if (trackedCollection) recordSyncChange(key, previous, value);
+      else if (!syncTracking.suppressed && SYNC_LIST_KEY_SET.has(key)) notifyLocalChange();
       return true;
     } catch {
       // SecurityError / QuotaExceededError: keep the in-memory copy for this session,
@@ -163,6 +199,49 @@ const safeStorage = {
     }
   },
 };
+
+function readSyncMeta(): MetaMap {
+  try {
+    const raw = safeStorage.getItem(SYNC_META_KEY);
+    const parsed = raw ? JSON.parse(raw) : {};
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function writeSyncMeta(meta: MetaMap) {
+  const was = syncTracking.suppressed;
+  syncTracking.suppressed = true;
+  safeStorage.setItem(SYNC_META_KEY, JSON.stringify(meta));
+  syncTracking.suppressed = was;
+}
+
+function notifyLocalChange() {
+  if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(LOCAL_CHANGE_EVENT));
+}
+
+function parseRecords(raw: string | null): AnyRecord[] {
+  try {
+    const v = raw ? JSON.parse(raw) : [];
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Stamps what changed in one synced collection, so the next sync knows what to send. */
+function recordSyncChange(key: string, previousRaw: string | null, newRaw: string) {
+  const meta = readSyncMeta();
+  const result = trackLocalChanges(parseRecords(previousRaw), parseRecords(newRaw), meta[key] || {}, Date.now(), {
+    recordDeletes: syncTracking.recordDeletes,
+  });
+  if (result.changed) {
+    meta[key] = result.meta;
+    writeSyncMeta(meta);
+    notifyLocalChange();
+  }
+}
 
 function safeParseArray<T>(raw: string | null, fallback: T[]): T[] {
   if (!raw) return fallback;
@@ -390,7 +469,21 @@ export class StorageService {
     safeStorage.setItem(KEYS.TIMELINE, JSON.stringify(items));
   }
 
+  /**
+   * Clears this device only. While OneDrive sync is on, the data stays in OneDrive
+   * and comes back on the next sync (deletions are not sent to other devices).
+   */
   static resetAllData() {
+    syncTracking.suppressed = true;
+    try {
+      this.resetAllDataUntracked();
+      safeStorage.removeItem(SYNC_META_KEY);
+    } finally {
+      syncTracking.suppressed = false;
+    }
+  }
+
+  private static resetAllDataUntracked() {
     this.saveProjects([]);
     this.saveContracts([]);
     this.saveEstimates([]);
@@ -852,6 +945,9 @@ export class StorageService {
 
   static importBackup(jsonString: string): boolean {
     if (!this.inspectBackup(jsonString)) return false;
+    // A restored backup adds and updates records, but never deletes records on
+    // other devices through OneDrive sync.
+    syncTracking.recordDeletes = false;
     try {
       const data = JSON.parse(jsonString);
       if (Array.isArray(data.projects)) {
@@ -900,6 +996,59 @@ export class StorageService {
     } catch (err) {
       console.error('Failed to import backup:', err);
       return false;
+    } finally {
+      syncTracking.recordDeletes = true;
     }
+  }
+
+  // --- OneDrive sync support ---
+
+  /** Everything that is synced, as stored on this device right now. */
+  static getSyncSnapshot(): SyncSnapshot {
+    const collections: SyncSnapshot['collections'] = {};
+    for (const key of SYNC_COLLECTION_KEYS) collections[key] = parseRecords(safeStorage.getItem(key));
+    const lists: SyncSnapshot['lists'] = {};
+    for (const key of SYNC_LIST_KEYS) {
+      const v = parseRecords(safeStorage.getItem(key)) as unknown[];
+      lists[key] = v.filter((x): x is string => typeof x === 'string');
+    }
+    return { collections, meta: readSyncMeta(), lists };
+  }
+
+  /** Writes merged data from a sync without marking it as a new local change. */
+  static applySyncedSnapshot(snapshot: SyncSnapshot, dataChanged: boolean) {
+    syncTracking.suppressed = true;
+    try {
+      if (dataChanged) {
+        for (const key of SYNC_COLLECTION_KEYS) {
+          safeStorage.setItem(key, JSON.stringify(snapshot.collections[key] || []));
+        }
+        for (const key of SYNC_LIST_KEYS) {
+          safeStorage.setItem(key, JSON.stringify(snapshot.lists[key] || []));
+        }
+      }
+      safeStorage.setItem(SYNC_META_KEY, JSON.stringify(snapshot.meta));
+    } finally {
+      syncTracking.suppressed = false;
+    }
+    if (dataChanged && typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT));
+    }
+  }
+
+  /** Replaces one record (used to restore a version kept after a sync conflict). */
+  static restoreSyncedRecord(collectionKey: string, record: AnyRecord) {
+    if (!SYNC_COLLECTION_KEY_SET.has(collectionKey)) return;
+    const recs = parseRecords(safeStorage.getItem(collectionKey));
+    const idx = recs.findIndex((r) => r && r.id === record.id);
+    if (idx >= 0) {
+      // keep this device's file contents if the restored version is the same document
+      const local = recs[idx];
+      recs[idx] = typeof local.dataUrl === 'string' && !('dataUrl' in record) ? { ...record, dataUrl: local.dataUrl } : record;
+    } else {
+      recs.unshift(record);
+    }
+    safeStorage.setItem(collectionKey, JSON.stringify(recs));
+    if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(DATA_CHANGED_EVENT));
   }
 }

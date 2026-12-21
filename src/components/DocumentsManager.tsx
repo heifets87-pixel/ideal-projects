@@ -18,6 +18,7 @@ import {
 import { ProjectDocument, Project, DocumentCategory } from '../types';
 import { StorageService } from '../services/storageService';
 import { formatDate, formatFileSize } from '../utils/formatters';
+import { downloadSyncedFile } from '../sync/syncController';
 
 /** Browser storage is about 5MB in total, and files are stored as text (about 1.37x larger). */
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
@@ -150,10 +151,19 @@ export const DocumentsManager: React.FC<DocumentsManagerProps> = ({
     setIsUploadModalOpen(false);
   };
 
-  const handleDownload = (doc: ProjectDocument) => {
+  const handleDownload = async (doc: ProjectDocument) => {
     const link = document.createElement('a');
     if (doc.dataUrl) {
       link.href = doc.dataUrl;
+    } else if (doc.remoteFile) {
+      // Uploaded from another device: fetch it from OneDrive
+      try {
+        const blob = await downloadSyncedFile(doc.remoteFile);
+        link.href = URL.createObjectURL(blob);
+      } catch {
+        window.alert('לא ניתן להוריד את הקובץ מ-OneDrive. בדוק שאתה מחובר לאינטרנט ולחשבון Microsoft (סנכרון והעברה).');
+        return;
+      }
     } else {
       // Create text simulation content for sample files
       const blob = new Blob(

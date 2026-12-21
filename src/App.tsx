@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { StorageService, STORAGE_ERROR_EVENT } from './services/storageService';
+import { StorageService, STORAGE_ERROR_EVENT, DATA_CHANGED_EVENT } from './services/storageService';
+import { startSync, getSyncStatus } from './sync/syncController';
 import {
   Project,
   ContractorContract,
@@ -44,6 +45,28 @@ export default function App() {
   const [isSyncBackupModalOpen, setIsSyncBackupModalOpen] = useState(false);
   const [navCategoryFilter, setNavCategoryFilter] = useState<TradeCategory | undefined>(undefined);
   const [storageError, setStorageError] = useState(false);
+
+  // Reload everything from this device's storage (after a backup restore or a OneDrive sync)
+  const reloadAllFromStorage = React.useCallback(() => {
+    const loadedProjects = StorageService.getProjects();
+    const activeId = StorageService.getCurrentProjectId();
+    setProjects(loadedProjects);
+    setCurrentProjectId(activeId);
+    setContracts(StorageService.getContracts(activeId));
+    setEstimates(StorageService.getEstimates(activeId));
+    setPlans(StorageService.getPlans(activeId));
+    setConsultants(StorageService.getConsultants(activeId));
+    setTasks(StorageService.getTasks(activeId));
+    setDocuments(StorageService.getDocuments(activeId));
+    setTimelineItems(StorageService.getTimelineItems(activeId));
+  }, []);
+
+  // OneDrive sync: start in the background, and show changes from other devices
+  useEffect(() => {
+    window.addEventListener(DATA_CHANGED_EVENT, reloadAllFromStorage);
+    void startSync();
+    return () => window.removeEventListener(DATA_CHANGED_EVENT, reloadAllFromStorage);
+  }, [reloadAllFromStorage]);
 
   // Warn when the device refuses to save (usually because browser storage is full)
   useEffect(() => {
@@ -330,7 +353,11 @@ export default function App() {
   };
 
   const handleResetData = () => {
-    if (window.confirm('האם אתה בטוח שברצונך לאפס ולמחוק את כל הפרויקטים והנתונים כדי להישאר עם מערכת נקייה לחלוטין?')) {
+    const syncOn = Boolean(getSyncStatus().accountEmail);
+    const message = syncOn
+      ? 'לאפס ולמחוק את כל הנתונים במכשיר הזה?\n\nהסנכרון דרך OneDrive פעיל: הנתונים לא יימחקו מ-OneDrive ומהמכשירים האחרים, ויחזרו למכשיר הזה בסנכרון הבא. כדי לעבוד במכשיר הזה בלי הנתונים, התנתק קודם מ-OneDrive.'
+      : 'האם אתה בטוח שברצונך לאפס ולמחוק את כל הפרויקטים והנתונים כדי להישאר עם מערכת נקייה לחלוטין?';
+    if (window.confirm(message)) {
       StorageService.resetAllData();
       setProjects([]);
       setCurrentProjectId('');
@@ -622,19 +649,7 @@ export default function App() {
       <SyncBackupModal
         isOpen={isSyncBackupModalOpen}
         onClose={() => setIsSyncBackupModalOpen(false)}
-        onDataRestored={() => {
-          const loadedProjects = StorageService.getProjects();
-          const activeId = StorageService.getCurrentProjectId();
-          setProjects(loadedProjects);
-          setCurrentProjectId(activeId);
-          setContracts(StorageService.getContracts(activeId));
-          setEstimates(StorageService.getEstimates(activeId));
-          setPlans(StorageService.getPlans(activeId));
-          setConsultants(StorageService.getConsultants(activeId));
-          setTasks(StorageService.getTasks(activeId));
-          setDocuments(StorageService.getDocuments(activeId));
-          setTimelineItems(StorageService.getTimelineItems(activeId));
-        }}
+        onDataRestored={reloadAllFromStorage}
       />
 
       {/* Offline Status Indicator */}

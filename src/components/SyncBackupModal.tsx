@@ -12,6 +12,8 @@ import {
   ArrowLeftRight,
 } from 'lucide-react';
 import { StorageService } from '../services/storageService';
+import { OneDriveSyncPanel } from './OneDriveSyncPanel';
+import { getSyncStatus } from '../sync/syncController';
 
 interface SyncBackupModalProps {
   isOpen: boolean;
@@ -74,7 +76,9 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
           `טעינת הגיבוי תחליף את כל הנתונים שבמכשיר הזה.\n\n` +
             `כרגע במכשיר: ${currentCount} פרויקטים.\n` +
             `בקובץ הגיבוי: ${summary.projectsCount} פרויקטים (מתאריך ${backupDate}).\n\n` +
-            `נתונים שהוזנו רק במכשיר הזה יימחקו. מומלץ להוריד קודם גיבוי של המכשיר הזה.\n\n` +
+            (getSyncStatus().accountEmail
+              ? `הסנכרון דרך OneDrive פעיל: נתונים מהגיבוי יתווספו ויתעדכנו בכל המכשירים, ונתונים שנמצאים ב-OneDrive יחזרו בסנכרון הבא.\n\n`
+              : `נתונים שהוזנו רק במכשיר הזה יימחקו. מומלץ להוריד קודם גיבוי של המכשיר הזה.\n\n`) +
             `להמשיך בטעינה?`
         );
         if (!approved) return;
@@ -127,8 +131,8 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
             <span>איך שמירת הנתונים פועלת כרגע?</span>
           </div>
           <p className="text-slate-300 leading-relaxed text-[11px]">
-            נכון לעכשיו, הנתונים נשמרים <strong>מקומית בזיכרון של כל מכשיר בנפרד (Offline-First)</strong>.
-            היתרון הוא מהירות עבודה מקסימלית ועבודה מלאה ללא תלות באינטרנט, אך שינוי שתבצע במחשב <strong>לא ישתקף אוטומטית בטלפון</strong> ללא העברת גיבוי או חיבור מסד נתונים בענן.
+            הנתונים נשמרים <strong>בכל מכשיר</strong>, כך שאפשר לעבוד גם בלי אינטרנט. כדי שכל שינוי יופיע אוטומטית
+            גם בטלפון וגם במחשב, הפעל את <strong>הסנכרון דרך OneDrive</strong> למטה. קובץ גיבוי עדיין זמין להעברה ידנית.
           </p>
         </div>
 
@@ -197,16 +201,8 @@ export const SyncBackupModal: React.FC<SyncBackupModalProps> = ({
           </div>
         )}
 
-        {/* Cloud Sync info */}
-        <div className="p-3 rounded-xl bg-blue-500/10 border border-blue-500/25 flex items-start gap-2.5 text-[11px] text-blue-200">
-          <Cloud className="w-4 h-4 text-blue-400 shrink-0 mt-0.5" />
-          <div className="leading-relaxed">
-            <strong className="text-white block mb-0.5">מעוניין בסנכרון ענן אוטומטי בזמן אמת?</strong>
-            <span>
-              אם תרצה שכל עדכון במחשב יסונכרן אוטומטית ובשבריר שנייה לטלפון (ללא צורך בקבצים), נוכל לחבר עבורך מסד נתונים בענן (Firebase Cloud).
-            </span>
-          </div>
-        </div>
+        {/* OneDrive automatic sync */}
+        <OneDriveSyncPanel />
 
         {/* Close Button */}
         <div className="pt-2 border-t border-slate-800 flex justify-end">

@@ -181,6 +181,7 @@ export interface ProjectDocument {
   fileType: string;
   uploadedAt: string;
   dataUrl?: string; // base64 or object url
+  remoteFile?: string; // path of the file in OneDrive (Apps/IDEAL-Projects/files/...), set by sync
   linkedType?: 'contract' | 'estimate' | 'plan' | 'consultant';
   linkedId?: string;
   notes?: string;
