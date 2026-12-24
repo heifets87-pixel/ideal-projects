@@ -399,7 +399,7 @@ export const ConsultantsManager: React.FC<ConsultantsManagerProps> = ({
                   {!isHired ? (
                     <button
                       onClick={() => handleToggleStatus(c)}
-                      className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 transition-colors"
+                      className="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-on-accent font-semibold text-xs flex items-center gap-1.5 transition-colors"
                     >
                       <Check className="w-3.5 h-3.5" />
                       סמן כסגור בהסכם

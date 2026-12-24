@@ -213,16 +213,16 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
     const axisG = g.append('g').attr('class', 'timeline-axis').call(xAxis);
 
     // Style axis & grid lines
-    axisG.select('.domain').attr('stroke', '#334155');
+    axisG.select('.domain').attr('stroke', '#cbd5e1');
     axisG
       .selectAll('.tick line')
-      .attr('stroke', '#1e293b')
+      .attr('stroke', '#e2e8f0')
       .attr('stroke-dasharray', '2,2')
       .attr('stroke-width', 1);
 
     axisG
       .selectAll('.tick text')
-      .attr('fill', '#94a3b8')
+      .attr('fill', '#64748b')
       .attr('font-size', '11px')
       .attr('font-family', 'JetBrains Mono, monospace')
       .attr('dy', '-10px');
@@ -237,7 +237,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
       .attr('y', (_, i) => i * rowHeight)
       .attr('width', innerWidth)
       .attr('height', rowHeight)
-      .attr('fill', (_, i) => (i % 2 === 0 ? 'rgba(30, 41, 59, 0.2)' : 'rgba(15, 23, 42, 0.4)'))
+      .attr('fill', (_, i) => (i % 2 === 0 ? 'rgba(241, 245, 249, 0.9)' : 'rgba(255, 255, 255, 0)'))
       .attr('rx', 4);
 
     // Draw Left/RTL labels column (Task Title, Assignee, Dates)
@@ -252,7 +252,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
       .attr('x', margin.right - margin.left - 10)
       .attr('y', -16)
       .attr('text-anchor', 'end')
-      .attr('fill', '#94a3b8')
+      .attr('fill', '#475569')
       .attr('font-size', '11px')
       .attr('font-weight', '600')
       .text('משימה / אבן דרך בלו״ז');
@@ -280,7 +280,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
       .attr('orient', 'auto')
       .append('path')
       .attr('d', 'M 0 1.5 L 8 5 L 0 8.5 z')
-      .attr('fill', '#38bdf8');
+      .attr('fill', '#0284c7');
 
     // Label rows
     const labelGroups = labelColumn
@@ -298,7 +298,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
       .attr('x', margin.right - margin.left - 10)
       .attr('y', rowHeight / 2 - 2)
       .attr('text-anchor', 'end')
-      .attr('fill', (d) => (d.isCriticalPath ? '#fbbf24' : '#f1f5f9'))
+      .attr('fill', (d) => (d.isCriticalPath ? '#b45309' : '#1e293b'))
       .attr('font-size', '12px')
       .attr('font-weight', (d) => (d.type === 'milestone' || d.isCriticalPath ? '700' : '500'))
       .text((d) => {
@@ -330,7 +330,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
       .attr('x', 12)
       .attr('y', rowHeight / 2 + 4)
       .attr('text-anchor', 'start')
-      .attr('fill', (d) => (d.progressPercent === 100 ? '#34d399' : d.progressPercent > 0 ? '#38bdf8' : '#94a3b8'))
+      .attr('fill', (d) => (d.progressPercent === 100 ? '#047857' : d.progressPercent > 0 ? '#0369a1' : '#64748b'))
       .attr('font-size', '11px')
       .attr('font-weight', '600')
       .attr('font-family', 'JetBrains Mono, monospace')
@@ -343,7 +343,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
       .attr('y1', margin.top - 30)
       .attr('x2', margin.right - 8)
       .attr('y2', totalHeight - margin.bottom)
-      .attr('stroke', '#334155')
+      .attr('stroke', '#cbd5e1')
       .attr('stroke-width', 1.5);
 
     // Draw dependency lines between linked tasks before drawing bars
@@ -376,7 +376,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
         .append('path')
         .attr('d', path.toString())
         .attr('fill', 'none')
-        .attr('stroke', '#38bdf8')
+        .attr('stroke', '#0284c7')
         .attr('stroke-width', 1.5)
         .attr('stroke-dasharray', isSS ? '3,3' : 'none')
         .attr('marker-end', 'url(#dep-arrow)')
@@ -419,14 +419,14 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
             .append('path')
             .attr('d', d3.symbol().type(d3.symbolDiamond).size(260)())
             .attr('fill', 'rgba(245, 158, 11, 0.25)')
-            .attr('stroke', '#f59e0b')
+            .attr('stroke', '#d97706')
             .attr('stroke-width', 1.5);
         }
 
         diamondGroup
           .append('path')
           .attr('d', d3.symbol().type(d3.symbolDiamond).size(150)())
-          .attr('fill', d.progressPercent === 100 ? '#10b981' : d.isCriticalPath ? '#f59e0b' : '#38bdf8')
+          .attr('fill', d.progressPercent === 100 ? '#10b981' : d.isCriticalPath ? '#f59e0b' : '#0284c7')
           .attr('stroke', '#ffffff')
           .attr('stroke-width', 1.5);
 
@@ -435,7 +435,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
           .append('text')
           .attr('x', 14)
           .attr('y', 4)
-          .attr('fill', '#cbd5e1')
+          .attr('fill', '#475569')
           .attr('font-size', '10px')
           .attr('font-family', 'JetBrains Mono, monospace')
           .text(formatDate(d.startDate));
@@ -451,8 +451,8 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
           .attr('width', barWidth)
           .attr('height', barHeight)
           .attr('rx', 4)
-          .attr('fill', d.isCriticalPath ? 'rgba(245, 158, 11, 0.2)' : 'rgba(51, 65, 85, 0.5)')
-          .attr('stroke', d.isCriticalPath ? '#f59e0b' : '#475569')
+          .attr('fill', d.isCriticalPath ? 'rgba(251, 191, 36, 0.18)' : 'rgba(148, 163, 184, 0.22)')
+          .attr('stroke', d.isCriticalPath ? '#d97706' : '#94a3b8')
           .attr('stroke-width', d.isCriticalPath ? 1.5 : 1);
 
         // Progress Fill
@@ -468,10 +468,10 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
             .attr(
               'fill',
               d.progressPercent === 100
-                ? '#10b981'
+                ? '#6ee7b7'
                 : d.isCriticalPath
-                ? '#f59e0b'
-                : '#3b82f6'
+                ? '#fcd34d'
+                : '#93c5fd'
             );
         }
 
@@ -481,7 +481,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
             .append('text')
             .attr('x', startX + 8)
             .attr('y', barY + barHeight / 2 + 4)
-            .attr('fill', '#ffffff')
+            .attr('fill', '#0f172a')
             .attr('font-size', '10px')
             .attr('font-weight', '500')
             .text(d.title.length > 20 ? d.title.substring(0, 18) + '...' : d.title);
@@ -563,7 +563,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
         .attr('y1', -24)
         .attr('x2', todayX)
         .attr('y2', innerHeight)
-        .attr('stroke', '#ef4444')
+        .attr('stroke', '#dc2626')
         .attr('stroke-width', 2)
         .attr('stroke-dasharray', '4,3');
 
@@ -577,7 +577,7 @@ export const ScheduleManager: React.FC<ScheduleManagerProps> = ({
         .attr('width', 48)
         .attr('height', 16)
         .attr('rx', 4)
-        .attr('fill', '#ef4444');
+        .attr('fill', '#dc2626');
 
       todayBadge
         .append('text')

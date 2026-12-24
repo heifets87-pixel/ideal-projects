@@ -415,7 +415,7 @@ export const PlansManager: React.FC<PlansManagerProps> = ({
                     onClick={() => handleTogglePlanReceived(plan)}
                     className={`px-2.5 py-1 rounded text-xs font-medium flex items-center gap-1.5 transition-colors ${
                       isMissing
-                        ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
+                        ? 'bg-emerald-600 hover:bg-emerald-500 text-on-accent'
                         : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
                     }`}
                   >
