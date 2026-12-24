@@ -399,7 +399,7 @@ export const EstimatesManager: React.FC<EstimatesManagerProps> = ({
                 <div className="pt-3 border-t border-slate-800 flex items-center justify-between gap-2">
                   <button
                     onClick={() => handleOpenConvert(est)}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
+                    className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-on-accent font-semibold text-xs flex items-center gap-1.5 shadow-sm transition-colors"
                   >
                     <FileCheck2 className="w-3.5 h-3.5" />
                     המר לחוזה סגור (סגור עם קבלן)

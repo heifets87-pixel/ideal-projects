@@ -248,7 +248,7 @@ export const TasksManager: React.FC<TasksManagerProps> = ({
                     onClick={() => handleToggleComplete(task)}
                     className={`mt-0.5 w-5 h-5 rounded flex items-center justify-center border transition-colors shrink-0 ${
                       isCompleted
-                        ? 'bg-emerald-600 border-emerald-500 text-white'
+                        ? 'bg-emerald-600 border-emerald-500 text-on-accent'
                         : 'border-slate-600 hover:border-amber-400 bg-slate-800'
                     }`}
                   >

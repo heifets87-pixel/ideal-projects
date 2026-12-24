@@ -146,7 +146,7 @@ export const OneDriveSyncPanel: React.FC = () => {
                 setShowSettings(false);
               })
             }
-            className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold"
+            className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-on-accent font-semibold"
           >
             שמור הגדרות
           </button>
@@ -158,7 +158,7 @@ export const OneDriveSyncPanel: React.FC = () => {
           <button
             disabled={busy}
             onClick={() => run(signInToOneDrive)}
-            className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold flex items-center gap-1.5"
+            className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-on-accent font-semibold flex items-center gap-1.5"
           >
             <LogIn className="w-3.5 h-3.5" />
             התחבר עם Microsoft
@@ -169,7 +169,7 @@ export const OneDriveSyncPanel: React.FC = () => {
             <button
               disabled={busy || status.phase === 'syncing'}
               onClick={() => run(syncNow)}
-              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-white font-semibold flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 disabled:opacity-40 text-on-accent font-semibold flex items-center gap-1.5"
             >
               <RefreshCw className="w-3.5 h-3.5" />
               סנכרן עכשיו
