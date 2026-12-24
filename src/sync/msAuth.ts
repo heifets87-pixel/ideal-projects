@@ -76,6 +76,26 @@ export async function signOut(): Promise<void> {
   await pca.logoutRedirect({ account: account || undefined });
 }
 
+/** MSAL error codes that mean "no connection", not "the sign-in has expired". */
+const NETWORK_ERROR_CODES = new Set(['no_network_connectivity', 'post_request_failed', 'get_request_failed']);
+
+/**
+ * True when a failed silent token request means the user has to sign in again.
+ *
+ * After about a day the saved sign-in expires. MSAL then tries to renew it in a
+ * hidden frame, and when the browser blocks that (common in Chrome), it throws a
+ * browser error instead of InteractionRequiredAuthError. That case also needs a
+ * new sign-in, so it must not end up as the generic "sync failed" message.
+ */
+export function needsNewSignIn(err: unknown): boolean {
+  if (err instanceof InteractionRequiredAuthError) return true;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return false;
+  const code =
+    err && typeof err === 'object' && 'errorCode' in err ? String((err as { errorCode: unknown }).errorCode) : '';
+  if (!code) return false;
+  return !NETWORK_ERROR_CODES.has(code);
+}
+
 /** Gets an access token without user interaction; returns null if a new sign-in is needed. */
 export async function getAccessToken(): Promise<string | null> {
   const pca = await getPca();
@@ -85,7 +105,10 @@ export async function getAccessToken(): Promise<string | null> {
     const res = await pca.acquireTokenSilent({ scopes: GRAPH_SCOPES, account });
     return res.accessToken;
   } catch (err) {
-    if (err instanceof InteractionRequiredAuthError) return null;
+    if (needsNewSignIn(err)) {
+      console.warn('Microsoft sign-in expired; a new sign-in is needed', err);
+      return null;
+    }
     throw err;
   }
 }
