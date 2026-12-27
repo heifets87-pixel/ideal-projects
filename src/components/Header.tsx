@@ -69,9 +69,20 @@ export const Header: React.FC<HeaderProps> = ({
   const tabsRef = React.useRef<HTMLDivElement>(null);
 
   // On a phone only a few tabs fit across, so keep the selected one in view.
+  // Only the tab strip itself is scrolled sideways. scrollIntoView() would also
+  // scroll the page (and any page this app is embedded in), which made the
+  // main screen jump to its bottom.
   React.useEffect(() => {
-    const el = tabsRef.current?.querySelector<HTMLElement>(`[data-tab="${currentTab}"]`);
-    el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    const strip = tabsRef.current;
+    const el = strip?.querySelector<HTMLElement>(`[data-tab="${currentTab}"]`);
+    if (!strip || !el) return;
+    const stripBox = strip.getBoundingClientRect();
+    const tabBox = el.getBoundingClientRect();
+    if (tabBox.left < stripBox.left) {
+      strip.scrollLeft -= stripBox.left - tabBox.left;
+    } else if (tabBox.right > stripBox.right) {
+      strip.scrollLeft += tabBox.right - stripBox.right;
+    }
   }, [currentTab]);
 
   const navItems: { id: ActiveTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] = [
